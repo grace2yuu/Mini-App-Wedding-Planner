@@ -1,0 +1,2350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>WedPlan — Wedding Planner</title>
+<style>
+  :root {
+    --bg: #f9f9f9;
+    --card-bg: #ffffff;
+    --primary: #10a88b;
+    --primary-dark: #0e8e76;
+    --danger: #e53e3e;
+    --danger-bg: #fed7d7;
+    --warning: #d69e2e;
+    --info: #3182ce;
+    --text: #2d3748;
+    --text-muted: #718096;
+    --border: #e2e8f0;
+    --shadow: 0 2px 8px rgba(0,0,0,0.08);
+    --radius: 8px;
+    --spacing: 16px;
+    --high: #e53e3e;
+    --medium: #d69e2e;
+    --low: #3182ce;
+    --success: #10a88b;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: var(--text);
+    background: var(--bg);
+    font-size: 15px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button { font-family: inherit; cursor: pointer; }
+  input, select, textarea { font-family: inherit; font-size: inherit; }
+
+  /* Header */
+  header {
+    background: var(--card-bg);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 20px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: var(--shadow);
+  }
+  .header-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand-logo {
+    font-size: 22px;
+  }
+  .brand-title {
+    font-weight: 700;
+    font-size: 18px;
+  }
+  .couple-info {
+    font-size: 14px;
+    color: var(--text-muted);
+  }
+  .couple-info strong { color: var(--text); }
+  .header-stats {
+    display: flex;
+    gap: 18px;
+    font-size: 13px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .header-stat {
+    background: var(--bg);
+    padding: 6px 12px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+  }
+  .header-stat strong { color: var(--primary); }
+
+  /* Tabs */
+  nav.tabs {
+    background: var(--card-bg);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 68px;
+    z-index: 90;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .tabs-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    gap: 4px;
+    padding: 0 12px;
+    white-space: nowrap;
+  }
+  .tab-btn {
+    background: transparent;
+    border: none;
+    padding: 14px 18px;
+    color: var(--text-muted);
+    font-size: 14px;
+    font-weight: 500;
+    border-bottom: 3px solid transparent;
+    transition: all 0.15s;
+    min-height: 44px;
+  }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active {
+    color: var(--primary);
+    border-bottom-color: var(--primary);
+  }
+
+  /* Main */
+  main {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* Cards */
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: var(--spacing);
+    box-shadow: var(--shadow);
+    margin-bottom: 16px;
+  }
+  .card-title {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 12px;
+  }
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .summary-item {
+    background: var(--bg);
+    padding: 12px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+  }
+  .summary-label {
+    font-size: 12px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .summary-value {
+    font-size: 20px;
+    font-weight: 700;
+    margin-top: 4px;
+  }
+  .summary-value.success { color: var(--success); }
+  .summary-value.danger { color: var(--danger); }
+  .summary-value.warning { color: var(--warning); }
+
+  /* Progress bar */
+  .progress-wrap {
+    background: var(--border);
+    height: 12px;
+    border-radius: 6px;
+    overflow: hidden;
+    margin-top: 8px;
+  }
+  .progress-bar {
+    height: 100%;
+    background: var(--primary);
+    transition: width 0.3s;
+  }
+  .progress-bar.over { background: var(--danger); }
+  .progress-bar.warn { background: var(--warning); }
+
+  /* Buttons */
+  .btn {
+    background: var(--primary);
+    color: white;
+    border: none;
+    padding: 10px 16px;
+    border-radius: var(--radius);
+    font-size: 14px;
+    font-weight: 500;
+    transition: background 0.15s;
+    min-height: 38px;
+  }
+  .btn:hover { background: var(--primary-dark); }
+  .btn-secondary {
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn-secondary:hover { background: var(--border); }
+  .btn-danger {
+    background: var(--danger-bg);
+    color: var(--danger);
+    border: 1px solid var(--danger);
+  }
+  .btn-danger:hover { background: var(--danger); color: white; }
+  .btn-sm {
+    padding: 6px 10px;
+    font-size: 13px;
+    min-height: 32px;
+  }
+  .btn-icon {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 13px;
+  }
+  .btn-icon:hover { background: var(--bg); color: var(--text); }
+  .btn-icon.danger:hover { background: var(--danger-bg); color: var(--danger); border-color: var(--danger); }
+
+  .btn-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+  }
+
+  /* Filter Pills */
+  .filter-pills {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+  .pill {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .pill:hover { background: var(--bg); }
+  .pill.active {
+    background: var(--primary);
+    color: white;
+    border-color: var(--primary);
+  }
+
+  /* Search */
+  .search-wrap {
+    margin-bottom: 12px;
+  }
+  .search-input {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--card-bg);
+  }
+  .search-input:focus {
+    outline: none;
+    border-color: var(--primary);
+  }
+
+  /* Item cards */
+  .item-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    box-shadow: var(--shadow);
+    margin-bottom: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .item-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .item-title {
+    font-weight: 600;
+    font-size: 15px;
+  }
+  .item-meta {
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+  .item-actions {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 500;
+    background: var(--bg);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+  }
+  .badge.success { background: #c6f6d5; color: #22543d; border-color: #9ae6b4; }
+  .badge.danger { background: var(--danger-bg); color: #742a2a; border-color: #feb2b2; }
+  .badge.warning { background: #fefcbf; color: #744210; border-color: #faf089; }
+  .badge.info { background: #bee3f8; color: #2a4365; border-color: #90cdf4; }
+  .badge.priority-high { background: #fed7d7; color: #742a2a; border-color: #feb2b2; }
+  .badge.priority-medium { background: #fefcbf; color: #744210; border-color: #faf089; }
+  .badge.priority-low { background: #bee3f8; color: #2a4365; border-color: #90cdf4; }
+  .badge.selected { background: #fefcbf; color: #744210; border-color: var(--warning); }
+
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text-muted);
+    font-size: 14px;
+  }
+  .empty-state-icon { font-size: 32px; margin-bottom: 8px; display: block; }
+
+  /* Floating Add Button */
+  .add-btn-wrap {
+    margin-bottom: 16px;
+  }
+
+  /* Modal */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 20px;
+  }
+  .modal-overlay.active { display: flex; }
+  .modal {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    max-width: 500px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+  }
+  .modal-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .modal-title { font-size: 17px; font-weight: 600; }
+  .modal-close {
+    background: transparent;
+    border: none;
+    font-size: 22px;
+    color: var(--text-muted);
+    cursor: pointer;
+    line-height: 1;
+    padding: 4px 8px;
+  }
+  .modal-body { padding: 20px; }
+  .modal-footer {
+    padding: 14px 20px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  /* Forms */
+  .form-group {
+    margin-bottom: 14px;
+  }
+  .form-group label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+  }
+  .form-control {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--card-bg);
+    color: var(--text);
+  }
+  .form-control:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(16,168,139,0.1);
+  }
+  textarea.form-control { resize: vertical; min-height: 70px; }
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .checkbox-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .checkbox-group input { width: 18px; height: 18px; cursor: pointer; }
+  .form-error {
+    color: var(--danger);
+    font-size: 12px;
+    margin-top: 4px;
+    display: none;
+  }
+  .form-error.show { display: block; }
+
+  /* Venues comparison table */
+  .table-wrap { overflow-x: auto; }
+  table.comparison {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--card-bg);
+  }
+  table.comparison th, table.comparison td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+  }
+  table.comparison th {
+    background: var(--bg);
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+  }
+  table.comparison th:hover { background: var(--border); }
+  table.comparison tr.selected td { background: #fefcbf; }
+
+  /* Seating */
+  .table-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    box-shadow: var(--shadow);
+    margin-bottom: 12px;
+  }
+  .table-card.full { border-color: var(--warning); }
+  .seated-list {
+    list-style: none;
+    margin: 8px 0;
+    padding-left: 12px;
+  }
+  .seated-list li {
+    padding: 4px 0;
+    font-size: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .seated-list li button {
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 2px 8px;
+    font-size: 12px;
+    color: var(--text-muted);
+    cursor: pointer;
+  }
+  .seated-list li button:hover { background: var(--danger-bg); color: var(--danger); }
+
+  .selected-venue {
+    border: 2px solid var(--warning);
+    background: #fffbeb;
+  }
+
+  /* Schedule */
+  .timeline-event {
+    background: var(--card-bg);
+    border-left: 4px solid var(--primary);
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    box-shadow: var(--shadow);
+    margin-bottom: 10px;
+  }
+  .timeline-time {
+    font-weight: 700;
+    color: var(--primary);
+    font-size: 16px;
+  }
+  .todo-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    box-shadow: var(--shadow);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .todo-card.completed {
+    opacity: 0.6;
+  }
+  .todo-card.completed .todo-title {
+    text-decoration: line-through;
+  }
+  .todo-card.priority-high { border-left: 4px solid var(--high); }
+  .todo-card.priority-medium { border-left: 4px solid var(--medium); }
+  .todo-card.priority-low { border-left: 4px solid var(--low); }
+  .todo-checkbox { width: 22px; height: 22px; cursor: pointer; }
+  .todo-content { flex: 1; }
+  .todo-title { font-weight: 500; }
+  .todo-meta { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+  .section-heading {
+    font-size: 15px;
+    font-weight: 600;
+    margin: 20px 0 10px;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .toggle-btn {
+    background: transparent;
+    border: none;
+    color: var(--primary);
+    cursor: pointer;
+    font-size: 13px;
+    text-decoration: underline;
+  }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    nav.tabs { top: 60px; }
+    .form-row { grid-template-columns: 1fr; }
+    .header-stats { font-size: 12px; gap: 8px; }
+    main { padding: 12px; }
+    .tab-btn { padding: 12px 14px; font-size: 13px; }
+  }
+
+  @media (max-width: 480px) {
+    .brand-title { font-size: 16px; }
+    .summary-value { font-size: 18px; }
+    .modal { max-height: 95vh; }
+    .item-row { flex-direction: column; align-items: flex-start; }
+  }
+
+  /* Print */
+  @media print {
+    header, nav.tabs, .btn, .item-actions, .add-btn-wrap, .filter-pills, .search-wrap, .modal-overlay { display: none !important; }
+    body, main { background: white; padding: 0; margin: 0; }
+    .card, .table-card, .item-card { box-shadow: none; border: 1px solid #ccc; page-break-inside: avoid; }
+    .tab-panel { display: block !important; }
+    .no-print { display: none !important; }
+    .print-only { display: block !important; }
+  }
+  .print-only { display: none; }
+
+  /* Print seating layout */
+  .print-table-card {
+    border: 2px solid var(--text);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 12px;
+    background: white;
+    page-break-inside: avoid;
+  }
+  .print-table-card h3 {
+    margin-bottom: 8px;
+    font-size: 18px;
+  }
+  .print-table-card ul {
+    list-style: disc;
+    padding-left: 22px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <span class="brand-logo">💍</span>
+      <div>
+        <div class="brand-title">WedPlan</div>
+        <div class="couple-info" id="header-couple">Your Wedding Planner</div>
+      </div>
+    </div>
+    <div class="header-stats" id="header-stats">
+      <div class="header-stat" id="header-countdown">Set wedding date in Settings</div>
+      <div class="header-stat" id="header-budget" style="display:none;"></div>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="Main navigation">
+  <div class="tabs-inner" role="tablist">
+    <button class="tab-btn active" data-tab="budget" role="tab" aria-selected="true">📊 Budget</button>
+    <button class="tab-btn" data-tab="guests" role="tab">👥 Guests</button>
+    <button class="tab-btn" data-tab="seating" role="tab">🪑 Seating</button>
+    <button class="tab-btn" data-tab="gifts" role="tab">🎁 Gifts</button>
+    <button class="tab-btn" data-tab="venues" role="tab">🏛️ Venues</button>
+    <button class="tab-btn" data-tab="schedule" role="tab">✅ Schedule</button>
+    <button class="tab-btn" data-tab="settings" role="tab">⚙️ Settings</button>
+  </div>
+</nav>
+
+<main>
+
+  <!-- BUDGET -->
+  <section class="tab-panel active" id="tab-budget" role="tabpanel">
+    <div class="card">
+      <div class="card-title">Budget Overview</div>
+      <div class="summary-grid">
+        <div class="summary-item">
+          <div class="summary-label">Total Budget</div>
+          <div class="summary-value" id="budget-total">$0</div>
+        </div>
+        <div class="summary-item">
+          <div class="summary-label">Spent</div>
+          <div class="summary-value danger" id="budget-spent">$0</div>
+        </div>
+        <div class="summary-item">
+          <div class="summary-label">Remaining</div>
+          <div class="summary-value success" id="budget-remaining">$0</div>
+        </div>
+        <div class="summary-item">
+          <div class="summary-label">Paid</div>
+          <div class="summary-value" id="budget-paid">$0</div>
+        </div>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-bar" id="budget-progress" style="width:0%"></div>
+      </div>
+      <div class="item-meta" id="budget-progress-label" style="margin-top:6px;">0% of budget used</div>
+    </div>
+
+    <div class="filter-pills" id="budget-filters">
+      <button class="pill active" data-cat="All">All</button>
+      <button class="pill" data-cat="Venue">Venue</button>
+      <button class="pill" data-cat="Catering">Catering</button>
+      <button class="pill" data-cat="Decor">Decor</button>
+      <button class="pill" data-cat="Photography">Photography</button>
+      <button class="pill" data-cat="Rentals">Rentals</button>
+      <button class="pill" data-cat="Attire">Attire</button>
+      <button class="pill" data-cat="Music">Music</button>
+      <button class="pill" data-cat="Other">Other</button>
+    </div>
+
+    <div class="add-btn-wrap">
+      <button class="btn" id="add-budget-btn">+ Add Budget Item</button>
+      <select id="budget-sort" class="form-control" style="display:inline-block;width:auto;margin-left:8px;">
+        <option value="date">Sort: Newest</option>
+        <option value="amount-desc">Sort: Amount (High → Low)</option>
+        <option value="amount-asc">Sort: Amount (Low → High)</option>
+        <option value="category">Sort: Category</option>
+      </select>
+    </div>
+
+    <div id="budget-list"></div>
+  </section>
+
+  <!-- GUESTS -->
+  <section class="tab-panel" id="tab-guests" role="tabpanel">
+    <div class="card">
+      <div class="card-title">Guest Count Summary</div>
+      <div class="summary-grid">
+        <div class="summary-item">
+          <div class="summary-label">Total Guests</div>
+          <div class="summary-value" id="guests-total">0</div>
+        </div>
+        <div class="summary-item">
+          <div class="summary-label">Confirmed</div>
+          <div class="summary-value success" id="guests-yes">0</div>
+        </div>
+        <div class="summary-item">
+          <div class="summary-label">Declined</div>
+          <div class="summary-value danger" id="guests-no">0</div>
+        </div>
+        <div class="summary-item">
+          <div class="summary-label">Maybe</div>
+          <div class="summary-value warning" id="guests-maybe">0</div>
+        </div>
+        <div class="summary-item">
+          <div class="summary-label">Pending</div>
+          <div class="summary-value" id="guests-pending">0</div>
+        </div>
+        <div class="summary-item">
+          <div class="summary-label">With +1s</div>
+          <div class="summary-value" id="guests-plus-ones">0</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="filter-pills" id="guest-filters">
+      <button class="pill active" data-rsvp="All">All</button>
+      <button class="pill" data-rsvp="Yes">Yes</button>
+      <button class="pill" data-rsvp="No">No</button>
+      <button class="pill" data-rsvp="Maybe">Maybe</button>
+      <button class="pill" data-rsvp="Pending">Pending</button>
+      <button class="pill" data-rsvp="Unassigned">Unassigned</button>
+    </div>
+
+    <div class="search-wrap">
+      <input type="search" class="search-input" id="guest-search" placeholder="🔍 Search guests by name or email..." aria-label="Search guests" />
+    </div>
+
+    <div class="add-btn-wrap">
+      <button class="btn" id="add-guest-btn">+ Add Guest</button>
+    </div>
+
+    <div id="guest-list"></div>
+  </section>
+
+  <!-- SEATING -->
+  <section class="tab-panel" id="tab-seating" role="tabpanel">
+    <div class="card">
+      <div class="card-title">Seating Overview</div>
+      <div class="summary-grid">
+        <div class="summary-item">
+          <div class="summary-label">Total Tables</div>
+          <div class="summary-value" id="tables-total">0</div>
+        </div>
+        <div class="summary-item">
+          <div class="summary-label">Total Seated</div>
+          <div class="summary-value success" id="tables-seated">0</div>
+        </div>
+        <div class="summary-item">
+          <div class="summary-label">Unassigned</div>
+          <div class="summary-value warning" id="tables-unassigned">0</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="add-btn-wrap">
+      <button class="btn" id="add-table-btn">+ Add Table</button>
+      <button class="btn btn-secondary" id="print-seating-btn">🖨️ Print Seating Cards</button>
+    </div>
+
+    <div class="section-heading">Tables</div>
+    <div id="table-list"></div>
+
+    <div class="section-heading">Unassigned Guests <span id="unassigned-count" class="badge"></span></div>
+    <div class="card" id="unassigned-list-wrap">
+      <div id="unassigned-list" class="empty-state">No unassigned guests</div>
+    </div>
+  </section>
+
+  <!-- GIFTS -->
+  <section class="tab-panel" id="tab-gifts" role="tabpanel">
+    <div class="card">
+      <div class="card-title">Gift Summary</div>
+      <div class="summary-grid">
+        <div class="summary-item">
+          <div class="summary-label">Total Gifts</div>
+          <div class="summary-value" id="gifts-total">0</div>
+        </div>
+        <div class="summary-item">
+          <div class="summary-label">Total Amount</div>
+          <div class="summary-value success" id="gifts-amount">$0</div>
+        </div>
+        <div class="summary-item">
+          <div class="summary-label">Thank-yous Pending</div>
+          <div class="summary-value warning" id="gifts-pending-thanks">0</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="filter-pills" id="gift-filters">
+      <button class="pill active" data-filter="All">All</button>
+      <button class="pill" data-filter="Sent">Thank-you Sent</button>
+      <button class="pill" data-filter="Pending">Thank-you Pending</button>
+    </div>
+
+    <div class="add-btn-wrap">
+      <button class="btn" id="add-gift-btn">+ Add Gift</button>
+    </div>
+
+    <div id="gift-list"></div>
+  </section>
+
+  <!-- VENUES -->
+  <section class="tab-panel" id="tab-venues" role="tabpanel">
+    <div class="section-heading">Selected Venue</div>
+    <div id="selected-venue-display"></div>
+
+    <div class="section-heading">All Venues</div>
+    <div class="add-btn-wrap">
+      <button class="btn" id="add-venue-btn">+ Add Venue</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Comparison</div>
+      <div class="table-wrap">
+        <table class="comparison" id="venues-comparison">
+          <thead>
+            <tr>
+              <th data-sort="name">Name</th>
+              <th data-sort="cost">Cost</th>
+              <th data-sort="capacity">Capacity</th>
+              <th data-sort="bookingDate">Booking</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="venues-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="venues-detail-list"></div>
+  </section>
+
+  <!-- SCHEDULE -->
+  <section class="tab-panel" id="tab-schedule" role="tabpanel">
+    <div class="section-heading">⏰ Ceremony Day Timeline</div>
+    <div class="add-btn-wrap">
+      <button class="btn" id="add-ceremony-btn">+ Add Timeline Event</button>
+    </div>
+    <div id="ceremony-list"></div>
+
+    <div class="section-heading">✅ To-Do List</div>
+    <div class="filter-pills" id="todo-filters">
+      <button class="pill active" data-priority="All">All</button>
+      <button class="pill" data-priority="High">High</button>
+      <button class="pill" data-priority="Medium">Medium</button>
+      <button class="pill" data-priority="Low">Low</button>
+    </div>
+    <div class="add-btn-wrap">
+      <button class="btn" id="add-todo-btn">+ Add To-Do</button>
+      <button class="btn btn-secondary" id="toggle-completed-btn">Show Completed</button>
+    </div>
+    <div id="todo-list"></div>
+    <div id="completed-list" style="display:none;">
+      <div class="section-heading">Completed</div>
+      <div id="completed-list-inner"></div>
+    </div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section class="tab-panel" id="tab-settings" role="tabpanel">
+    <div class="card">
+      <div class="card-title">Wedding Info</div>
+      <div class="form-group">
+        <label for="set-couple">Couple Names</label>
+        <input type="text" id="set-couple" class="form-control" placeholder="e.g., Sarah & Mike" />
+      </div>
+      <div class="form-group">
+        <label for="set-date">Wedding Date</label>
+        <input type="date" id="set-date" class="form-control" />
+      </div>
+      <div class="form-group">
+        <label for="set-budget">Total Budget ($)</label>
+        <input type="number" id="set-budget" class="form-control" min="0" step="100" placeholder="50000" />
+      </div>
+      <button class="btn" id="save-settings-btn">Save Wedding Info</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Data Management</div>
+      <p class="item-meta" style="margin-bottom:12px;">All data is stored in your browser. Back it up regularly.</p>
+      <div class="btn-row">
+        <button class="btn btn-secondary" id="export-btn">⬇️ Download Backup (JSON)</button>
+        <button class="btn btn-secondary" id="import-btn">⬆️ Import Backup</button>
+        <input type="file" id="import-file" accept="application/json" style="display:none;" />
+        <button class="btn btn-danger" id="reset-btn">🗑️ Reset All Data</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">About</div>
+      <p class="item-meta">WedPlan v1.0 — A complete wedding planning hub. All data stored locally in your browser.</p>
+    </div>
+  </section>
+
+  <!-- PRINT SEATING (hidden until print) -->
+  <section id="print-seating-view" class="print-only">
+    <h1 style="margin-bottom:16px;">Seating Arrangement</h1>
+    <div id="print-seating-content"></div>
+  </section>
+
+</main>
+
+<!-- Generic Modal -->
+<div class="modal-overlay" id="modal" role="dialog" aria-modal="true">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-title">Modal</div>
+      <button class="modal-close" id="modal-close" aria-label="Close">×</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" id="modal-cancel">Cancel</button>
+      <button class="btn" id="modal-save">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm Modal -->
+<div class="modal-overlay" id="confirm-modal" role="dialog" aria-modal="true">
+  <div class="modal" style="max-width:400px;">
+    <div class="modal-header">
+      <div class="modal-title" id="confirm-title">Confirm</div>
+      <button class="modal-close" id="confirm-close" aria-label="Close">×</button>
+    </div>
+    <div class="modal-body" id="confirm-body">Are you sure?</div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" id="confirm-cancel">Cancel</button>
+      <button class="btn btn-danger" id="confirm-ok">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+
+// ============================================================
+// STATE & STORAGE
+// ============================================================
+const STORAGE_KEY = 'weddingData';
+
+const defaultData = {
+  weddingInfo: {
+    coupleNames: '',
+    weddingDate: '',
+    totalBudget: 0
+  },
+  budgetItems: [],
+  guestList: [],
+  seatingArrangements: { tables: [] },
+  gifts: [],
+  venues: [],
+  schedule: []
+};
+
+let state = loadData();
+
+// UI state (not persisted)
+const ui = {
+  budgetFilter: 'All',
+  budgetSort: 'date',
+  guestFilter: 'All',
+  guestSearch: '',
+  giftFilter: 'All',
+  todoFilter: 'All',
+  showCompleted: false,
+  venueSort: 'name',
+  venueSortAsc: true
+};
+
+function loadData() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return clone(defaultData);
+    const parsed = JSON.parse(raw);
+    // Merge with defaults to ensure all keys exist
+    return Object.assign(clone(defaultData), parsed, {
+      weddingInfo: Object.assign({}, defaultData.weddingInfo, parsed.weddingInfo || {}),
+      seatingArrangements: Object.assign({}, defaultData.seatingArrangements, parsed.seatingArrangements || {})
+    });
+  } catch (e) {
+    console.error('Failed to load data:', e);
+    return clone(defaultData);
+  }
+}
+
+let saveTimer = null;
+function saveData() {
+  if (saveTimer) clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {
+      if (e.name === 'QuotaExceededError' || e.code === 22) {
+        alert('Storage quota exceeded. Please export and reset your data.');
+      } else {
+        console.error('Save failed:', e);
+      }
+    }
+  }, 200);
+}
+
+function clone(obj) { return JSON.parse(JSON.stringify(obj)); }
+function uid() { return Date.now().toString() + Math.floor(Math.random() * 1000); }
+function escapeHTML(s) {
+  if (s == null) return '';
+  return String(s).replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[c]));
+}
+function fmtMoney(n) {
+  const num = Number(n) || 0;
+  return '$' + num.toLocaleString('en-US', { maximumFractionDigits: 0 });
+}
+function fmtDate(s) {
+  if (!s) return '';
+  const d = new Date(s + 'T00:00:00');
+  if (isNaN(d)) return s;
+  return d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+}
+function fmtTime(t) {
+  if (!t) return '';
+  const [h, m] = t.split(':').map(Number);
+  const period = h >= 12 ? 'PM' : 'AM';
+  const hour = h === 0 ? 12 : (h > 12 ? h - 12 : h);
+  return hour + ':' + (m < 10 ? '0' + m : m) + ' ' + period;
+}
+function isValidEmail(s) {
+  if (!s) return true;
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);
+}
+
+// ============================================================
+// TABS
+// ============================================================
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const tab = btn.dataset.tab;
+    document.querySelectorAll('.tab-btn').forEach(b => {
+      b.classList.toggle('active', b === btn);
+      b.setAttribute('aria-selected', b === btn ? 'true' : 'false');
+    });
+    document.querySelectorAll('.tab-panel').forEach(p => {
+      p.classList.toggle('active', p.id === 'tab-' + tab);
+    });
+  });
+});
+
+// ============================================================
+// HEADER
+// ============================================================
+function renderHeader() {
+  const info = state.weddingInfo;
+  document.getElementById('header-couple').textContent =
+    info.coupleNames ? info.coupleNames + (info.weddingDate ? ' • ' + fmtDate(info.weddingDate) : '') : 'Your Wedding Planner';
+
+  const countdownEl = document.getElementById('header-countdown');
+  if (info.weddingDate) {
+    const today = new Date();
+    today.setHours(0,0,0,0);
+    const wed = new Date(info.weddingDate + 'T00:00:00');
+    const days = Math.ceil((wed - today) / (1000 * 60 * 60 * 24));
+    if (days > 0) countdownEl.innerHTML = '🗓️ <strong>' + days + '</strong> days until your wedding';
+    else if (days === 0) countdownEl.innerHTML = '🎉 Today is the day!';
+    else countdownEl.innerHTML = '💕 ' + Math.abs(days) + ' days married';
+  } else {
+    countdownEl.textContent = 'Set wedding date in Settings';
+  }
+
+  const budgetEl = document.getElementById('header-budget');
+  if (info.totalBudget > 0) {
+    const spent = state.budgetItems.reduce((s, i) => s + (Number(i.amount) || 0), 0);
+    budgetEl.style.display = '';
+    budgetEl.innerHTML = '💰 <strong>' + fmtMoney(spent) + '</strong> / ' + fmtMoney(info.totalBudget);
+  } else {
+    budgetEl.style.display = 'none';
+  }
+}
+
+// ============================================================
+// MODAL
+// ============================================================
+const modalEl = document.getElementById('modal');
+const modalTitle = document.getElementById('modal-title');
+const modalBody = document.getElementById('modal-body');
+const modalSave = document.getElementById('modal-save');
+const modalCancel = document.getElementById('modal-cancel');
+const modalClose = document.getElementById('modal-close');
+
+let currentSaveHandler = null;
+
+function openModal(title, bodyHTML, onSave) {
+  modalTitle.textContent = title;
+  modalBody.innerHTML = bodyHTML;
+  currentSaveHandler = onSave;
+  modalEl.classList.add('active');
+  const firstInput = modalBody.querySelector('input, select, textarea');
+  if (firstInput) setTimeout(() => firstInput.focus(), 50);
+}
+function closeModal() {
+  modalEl.classList.remove('active');
+  currentSaveHandler = null;
+  modalBody.innerHTML = '';
+}
+modalSave.addEventListener('click', () => {
+  if (currentSaveHandler) {
+    const ok = currentSaveHandler();
+    if (ok !== false) closeModal();
+  } else closeModal();
+});
+modalCancel.addEventListener('click', closeModal);
+modalClose.addEventListener('click', closeModal);
+modalEl.addEventListener('click', (e) => { if (e.target === modalEl) closeModal(); });
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    if (modalEl.classList.contains('active')) closeModal();
+    if (confirmModal.classList.contains('active')) confirmModal.classList.remove('active');
+  }
+});
+
+// Confirm
+const confirmModal = document.getElementById('confirm-modal');
+const confirmTitle = document.getElementById('confirm-title');
+const confirmBody = document.getElementById('confirm-body');
+const confirmOk = document.getElementById('confirm-ok');
+const confirmCancel = document.getElementById('confirm-cancel');
+const confirmClose = document.getElementById('confirm-close');
+let confirmHandler = null;
+function openConfirm(title, msg, onOk) {
+  confirmTitle.textContent = title;
+  confirmBody.textContent = msg;
+  confirmHandler = onOk;
+  confirmModal.classList.add('active');
+}
+function closeConfirm() { confirmModal.classList.remove('active'); confirmHandler = null; }
+confirmOk.addEventListener('click', () => { if (confirmHandler) confirmHandler(); closeConfirm(); });
+confirmCancel.addEventListener('click', closeConfirm);
+confirmClose.addEventListener('click', closeConfirm);
+confirmModal.addEventListener('click', (e) => { if (e.target === confirmModal) closeConfirm(); });
+
+// ============================================================
+// BUDGET MODULE
+// ============================================================
+function renderBudget() {
+  const items = state.budgetItems;
+  const totalBudget = Number(state.weddingInfo.totalBudget) || 0;
+  const spent = items.reduce((s, i) => s + (Number(i.amount) || 0), 0);
+  const paid = items.filter(i => i.paid).reduce((s, i) => s + (Number(i.amount) || 0), 0);
+  const remaining = totalBudget - spent;
+  const pct = totalBudget > 0 ? Math.min(100, (spent / totalBudget) * 100) : 0;
+
+  document.getElementById('budget-total').textContent = fmtMoney(totalBudget);
+  document.getElementById('budget-spent').textContent = fmtMoney(spent);
+  document.getElementById('budget-remaining').textContent = fmtMoney(remaining);
+  document.getElementById('budget-remaining').className = 'summary-value ' + (remaining < 0 ? 'danger' : 'success');
+  document.getElementById('budget-paid').textContent = fmtMoney(paid);
+
+  const bar = document.getElementById('budget-progress');
+  bar.style.width = pct + '%';
+  bar.className = 'progress-bar' + (spent > totalBudget && totalBudget > 0 ? ' over' : (pct > 80 ? ' warn' : ''));
+  document.getElementById('budget-progress-label').textContent =
+    totalBudget > 0 ? Math.round(pct) + '% of budget used' : 'Set a budget in Settings to track progress';
+
+  // Filter & sort
+  let filtered = items.slice();
+  if (ui.budgetFilter !== 'All') filtered = filtered.filter(i => i.category === ui.budgetFilter);
+  if (ui.budgetSort === 'amount-desc') filtered.sort((a,b) => (b.amount||0) - (a.amount||0));
+  else if (ui.budgetSort === 'amount-asc') filtered.sort((a,b) => (a.amount||0) - (b.amount||0));
+  else if (ui.budgetSort === 'category') filtered.sort((a,b) => (a.category||'').localeCompare(b.category||''));
+  else filtered.sort((a,b) => (b.createdAt||'').localeCompare(a.createdAt||''));
+
+  const list = document.getElementById('budget-list');
+  if (!filtered.length) {
+    list.innerHTML = '<div class="empty-state"><span class="empty-state-icon">📊</span>No budget items yet. Click "Add Budget Item" to get started.</div>';
+    return;
+  }
+
+  list.innerHTML = filtered.map(item => `
+    <div class="item-card">
+      <div class="item-row">
+        <div>
+          <span class="badge info">${escapeHTML(item.category)}</span>
+          <div class="item-title" style="margin-top:4px;">${escapeHTML(item.description)}</div>
+          <div class="item-meta">${fmtMoney(item.amount)} ${item.paid ? '<span class="badge success">✓ Paid</span>' : '<span class="badge warning">Unpaid</span>'}</div>
+        </div>
+        <div class="item-actions">
+          <button class="btn-icon" data-action="toggle-paid" data-id="${item.id}">${item.paid ? 'Mark Unpaid' : '✓ Mark Paid'}</button>
+          <button class="btn-icon" data-action="edit-budget" data-id="${item.id}">Edit</button>
+          <button class="btn-icon danger" data-action="delete-budget" data-id="${item.id}">Delete</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function budgetFormHTML(item) {
+  const cats = ['Venue','Catering','Decor','Photography','Rentals','Attire','Music','Flowers','Stationery','Other'];
+  return `
+    <div class="form-group">
+      <label for="bi-category">Category *</label>
+      <select id="bi-category" class="form-control" required>
+        ${cats.map(c => `<option value="${c}" ${item.category===c?'selected':''}>${c}</option>`).join('')}
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="bi-description">Description *</label>
+      <input type="text" id="bi-description" class="form-control" required value="${escapeHTML(item.description||'')}" placeholder="e.g., Restaurant rental" />
+    </div>
+    <div class="form-group">
+      <label for="bi-amount">Amount ($) *</label>
+      <input type="number" id="bi-amount" class="form-control" required min="0" step="0.01" value="${item.amount||''}" placeholder="0.00" />
+      <div class="form-error" id="bi-amount-error">Amount must be a positive number</div>
+    </div>
+    <div class="form-group">
+      <div class="checkbox-group">
+        <input type="checkbox" id="bi-paid" ${item.paid?'checked':''} />
+        <label for="bi-paid">Mark as paid</label>
+      </div>
+    </div>
+  `;
+}
+
+function openBudgetModal(item) {
+  const editing = !!item;
+  item = item || { category: 'Venue', description: '', amount: '', paid: false };
+  openModal(editing ? 'Edit Budget Item' : 'Add Budget Item', budgetFormHTML(item), () => {
+    const category = document.getElementById('bi-category').value;
+    const description = document.getElementById('bi-description').value.trim();
+    const amount = parseFloat(document.getElementById('bi-amount').value);
+    const paid = document.getElementById('bi-paid').checked;
+    if (!description) { alert('Description is required'); return false; }
+    if (!(amount >= 0)) {
+      document.getElementById('bi-amount-error').classList.add('show');
+      return false;
+    }
+    if (editing) {
+      const idx = state.budgetItems.findIndex(b => b.id === item.id);
+      if (idx >= 0) state.budgetItems[idx] = Object.assign({}, state.budgetItems[idx], { category, description, amount, paid });
+    } else {
+      state.budgetItems.push({
+        id: uid(), category, description, amount, paid,
+        createdAt: new Date().toISOString()
+      });
+    }
+    saveData();
+    renderAll();
+  });
+}
+
+document.getElementById('add-budget-btn').addEventListener('click', () => openBudgetModal());
+document.getElementById('budget-filters').addEventListener('click', (e) => {
+  if (e.target.classList.contains('pill')) {
+    ui.budgetFilter = e.target.dataset.cat;
+    document.querySelectorAll('#budget-filters .pill').forEach(p => p.classList.toggle('active', p === e.target));
+    renderBudget();
+  }
+});
+document.getElementById('budget-sort').addEventListener('change', (e) => {
+  ui.budgetSort = e.target.value;
+  renderBudget();
+});
+document.getElementById('budget-list').addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-action]');
+  if (!btn) return;
+  const id = btn.dataset.id;
+  const action = btn.dataset.action;
+  const item = state.budgetItems.find(i => i.id === id);
+  if (!item) return;
+  if (action === 'toggle-paid') {
+    item.paid = !item.paid;
+    saveData();
+    renderAll();
+  } else if (action === 'edit-budget') {
+    openBudgetModal(item);
+  } else if (action === 'delete-budget') {
+    openConfirm('Delete Budget Item', 'Are you sure you want to delete this item?', () => {
+      state.budgetItems = state.budgetItems.filter(i => i.id !== id);
+      saveData();
+      renderAll();
+    });
+  }
+});
+
+// ============================================================
+// GUEST LIST
+// ============================================================
+function renderGuests() {
+  const guests = state.guestList;
+  const yes = guests.filter(g => g.rsvpStatus === 'Yes').length;
+  const no = guests.filter(g => g.rsvpStatus === 'No').length;
+  const maybe = guests.filter(g => g.rsvpStatus === 'Maybe').length;
+  const pending = guests.filter(g => g.rsvpStatus === 'Pending' || !g.rsvpStatus).length;
+  const plusOnes = guests.filter(g => g.plusOne && g.rsvpStatus === 'Yes').length;
+  const totalAttending = yes + plusOnes;
+
+  document.getElementById('guests-total').textContent = guests.length;
+  document.getElementById('guests-yes').textContent = yes;
+  document.getElementById('guests-no').textContent = no;
+  document.getElementById('guests-maybe').textContent = maybe;
+  document.getElementById('guests-pending').textContent = pending;
+  document.getElementById('guests-plus-ones').textContent = totalAttending;
+
+  let filtered = guests.slice();
+  if (ui.guestFilter === 'Unassigned') {
+    filtered = filtered.filter(g => !g.tableId);
+  } else if (ui.guestFilter !== 'All') {
+    filtered = filtered.filter(g => (g.rsvpStatus || 'Pending') === ui.guestFilter);
+  }
+  if (ui.guestSearch) {
+    const q = ui.guestSearch.toLowerCase();
+    filtered = filtered.filter(g =>
+      (g.name||'').toLowerCase().includes(q) ||
+      (g.email||'').toLowerCase().includes(q)
+    );
+  }
+  filtered.sort((a,b) => (a.name||'').localeCompare(b.name||''));
+
+  const list = document.getElementById('guest-list');
+  if (!filtered.length) {
+    list.innerHTML = '<div class="empty-state"><span class="empty-state-icon">👥</span>No guests found. Click "Add Guest" to get started.</div>';
+    return;
+  }
+
+  list.innerHTML = filtered.map(g => {
+    const tableName = g.tableId ? tableLabel(g.tableId) : 'No table';
+    const rsvp = g.rsvpStatus || 'Pending';
+    const badgeClass = rsvp === 'Yes' ? 'success' : rsvp === 'No' ? 'danger' : rsvp === 'Maybe' ? 'warning' : '';
+    return `
+      <div class="item-card">
+        <div class="item-row">
+          <div style="flex:1;min-width:200px;">
+            <div class="item-title">${escapeHTML(g.name)} <span class="badge ${badgeClass}">${rsvp}</span></div>
+            ${g.email ? `<div class="item-meta">📧 ${escapeHTML(g.email)}</div>` : ''}
+            ${g.phone ? `<div class="item-meta">📞 ${escapeHTML(g.phone)}</div>` : ''}
+            <div class="item-meta">🪑 ${escapeHTML(tableName)}${g.plusOne ? ' • +1 allowed' : ''}</div>
+            ${g.notes ? `<div class="item-meta">📝 ${escapeHTML(g.notes)}</div>` : ''}
+          </div>
+          <div class="item-actions">
+            <button class="btn-icon" data-action="edit-guest" data-id="${g.id}">Edit</button>
+            <button class="btn-icon danger" data-action="delete-guest" data-id="${g.id}">Delete</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function tableLabel(tableId) {
+  const t = state.seatingArrangements.tables.find(t => t.id === tableId);
+  if (!t) return 'No table';
+  return 'Table ' + t.tableNumber + (t.notes ? ' (' + t.notes + ')' : '');
+}
+
+function guestFormHTML(g) {
+  const tables = state.seatingArrangements.tables.slice().sort((a,b) => a.tableNumber - b.tableNumber);
+  return `
+    <div class="form-group">
+      <label for="g-name">Name *</label>
+      <input type="text" id="g-name" class="form-control" required value="${escapeHTML(g.name||'')}" />
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label for="g-email">Email</label>
+        <input type="email" id="g-email" class="form-control" value="${escapeHTML(g.email||'')}" />
+        <div class="form-error" id="g-email-error">Invalid email format</div>
+      </div>
+      <div class="form-group">
+        <label for="g-phone">Phone</label>
+        <input type="tel" id="g-phone" class="form-control" value="${escapeHTML(g.phone||'')}" />
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label for="g-rsvp">RSVP Status</label>
+        <select id="g-rsvp" class="form-control">
+          ${['Pending','Yes','No','Maybe'].map(s => `<option value="${s}" ${(g.rsvpStatus||'Pending')===s?'selected':''}>${s}</option>`).join('')}
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="g-table">Table</label>
+        <select id="g-table" class="form-control">
+          <option value="">— Unassigned —</option>
+          ${tables.map(t => `<option value="${t.id}" ${g.tableId===t.id?'selected':''}>Table ${t.tableNumber}${t.notes?' ('+escapeHTML(t.notes)+')':''}</option>`).join('')}
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <div class="checkbox-group">
+        <input type="checkbox" id="g-plus1" ${g.plusOne?'checked':''} />
+        <label for="g-plus1">+1 allowed</label>
+      </div>
+    </div>
+    <div class="form-group">
+      <label for="g-notes">Notes (dietary, song requests, etc.)</label>
+      <textarea id="g-notes" class="form-control">${escapeHTML(g.notes||'')}</textarea>
+    </div>
+  `;
+}
+
+function openGuestModal(g) {
+  const editing = !!g;
+  g = g || { name:'', email:'', phone:'', rsvpStatus:'Pending', plusOne:false, tableId:'', notes:'' };
+  openModal(editing ? 'Edit Guest' : 'Add Guest', guestFormHTML(g), () => {
+    const name = document.getElementById('g-name').value.trim();
+    const email = document.getElementById('g-email').value.trim();
+    const phone = document.getElementById('g-phone').value.trim();
+    const rsvp = document.getElementById('g-rsvp').value;
+    const tableId = document.getElementById('g-table').value;
+    const plus1 = document.getElementById('g-plus1').checked;
+    const notes = document.getElementById('g-notes').value.trim();
+    if (!name) { alert('Name is required'); return false; }
+    if (email && !isValidEmail(email)) {
+      document.getElementById('g-email-error').classList.add('show');
+      return false;
+    }
+    const prevTableId = editing ? g.tableId : '';
+    if (editing) {
+      const idx = state.guestList.findIndex(x => x.id === g.id);
+      if (idx >= 0) state.guestList[idx] = Object.assign({}, state.guestList[idx], { name, email, phone, rsvpStatus: rsvp, plusOne: plus1, tableId, notes });
+    } else {
+      state.guestList.push({
+        id: uid(), name, email, phone, rsvpStatus: rsvp, plusOne: plus1, tableId, notes,
+        createdAt: new Date().toISOString()
+      });
+    }
+    // Sync table guestIds
+    syncTableGuestIds(editing ? g.id : state.guestList[state.guestList.length-1].id, prevTableId, tableId);
+    saveData();
+    renderAll();
+  });
+}
+
+function syncTableGuestIds(guestId, prevTableId, newTableId) {
+  if (prevTableId && prevTableId !== newTableId) {
+    const prev = state.seatingArrangements.tables.find(t => t.id === prevTableId);
+    if (prev) prev.guestIds = (prev.guestIds||[]).filter(id => id !== guestId);
+  }
+  if (newTableId) {
+    const next = state.seatingArrangements.tables.find(t => t.id === newTableId);
+    if (next) {
+      next.guestIds = next.guestIds || [];
+      if (!next.guestIds.includes(guestId)) next.guestIds.push(guestId);
+    }
+  }
+}
+
+document.getElementById('add-guest-btn').addEventListener('click', () => openGuestModal());
+document.getElementById('guest-filters').addEventListener('click', (e) => {
+  if (e.target.classList.contains('pill')) {
+    ui.guestFilter = e.target.dataset.rsvp;
+    document.querySelectorAll('#guest-filters .pill').forEach(p => p.classList.toggle('active', p === e.target));
+    renderGuests();
+  }
+});
+document.getElementById('guest-search').addEventListener('input', (e) => {
+  ui.guestSearch = e.target.value;
+  renderGuests();
+});
+document.getElementById('guest-list').addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-action]');
+  if (!btn) return;
+  const id = btn.dataset.id;
+  const guest = state.guestList.find(g => g.id === id);
+  if (!guest) return;
+  if (btn.dataset.action === 'edit-guest') openGuestModal(guest);
+  else if (btn.dataset.action === 'delete-guest') {
+    openConfirm('Delete Guest', `Delete "${guest.name}"?`, () => {
+      state.guestList = state.guestList.filter(g => g.id !== id);
+      // Remove from tables and gifts
+      state.seatingArrangements.tables.forEach(t => {
+        t.guestIds = (t.guestIds||[]).filter(g => g !== id);
+      });
+      saveData();
+      renderAll();
+    });
+  }
+});
+
+// ============================================================
+// SEATING
+// ============================================================
+function renderSeating() {
+  const tables = state.seatingArrangements.tables.slice().sort((a,b) => a.tableNumber - b.tableNumber);
+  const guests = state.guestList;
+  const seatedIds = new Set();
+  tables.forEach(t => (t.guestIds||[]).forEach(id => seatedIds.add(id)));
+  const totalSeated = seatedIds.size;
+  const unassigned = guests.filter(g => !g.tableId);
+
+  document.getElementById('tables-total').textContent = tables.length;
+  document.getElementById('tables-seated').textContent = totalSeated;
+  document.getElementById('tables-unassigned').textContent = unassigned.length;
+  document.getElementById('unassigned-count').textContent = unassigned.length;
+
+  const list = document.getElementById('table-list');
+  if (!tables.length) {
+    list.innerHTML = '<div class="empty-state"><span class="empty-state-icon">🪑</span>No tables yet. Click "Add Table" to start arranging seating.</div>';
+  } else {
+    list.innerHTML = tables.map(t => {
+      const seated = (t.guestIds||[]).map(id => guests.find(g => g.id === id)).filter(Boolean);
+      const isFull = seated.length >= t.capacity;
+      return `
+        <div class="table-card ${isFull?'full':''}">
+          <div class="item-row">
+            <div>
+              <div class="item-title">Table ${t.tableNumber}${t.notes?' — '+escapeHTML(t.notes):''}</div>
+              <div class="item-meta">Capacity: ${t.capacity} • Seated: ${seated.length}${isFull?' • <span class="badge warning">Full</span>':''}</div>
+            </div>
+            <div class="item-actions">
+              <button class="btn-icon" data-action="add-to-table" data-id="${t.id}">+ Guest</button>
+              <button class="btn-icon" data-action="edit-table" data-id="${t.id}">Edit</button>
+              <button class="btn-icon danger" data-action="delete-table" data-id="${t.id}">Delete</button>
+            </div>
+          </div>
+          ${seated.length ? `
+            <ul class="seated-list">
+              ${seated.map(g => `<li><span>• ${escapeHTML(g.name)}${g.plusOne&&g.rsvpStatus==='Yes'?' (+1)':''}</span><button data-action="remove-from-table" data-table="${t.id}" data-guest="${g.id}">Remove</button></li>`).join('')}
+            </ul>
+          ` : '<div class="item-meta" style="margin-top:6px;">No guests seated yet</div>'}
+        </div>
+      `;
+    }).join('');
+  }
+
+  const unassignedList = document.getElementById('unassigned-list');
+  if (!unassigned.length) {
+    unassignedList.innerHTML = '<div class="empty-state">All guests are assigned to tables 🎉</div>';
+    unassignedList.className = 'empty-state';
+  } else {
+    unassignedList.className = '';
+    unassignedList.innerHTML = unassigned.map(g => `
+      <div class="item-row" style="padding:6px 0;border-bottom:1px solid var(--border);">
+        <div>${escapeHTML(g.name)} <span class="badge">${escapeHTML(g.rsvpStatus||'Pending')}</span></div>
+        <div>
+          <select class="form-control" style="width:auto;display:inline-block;" data-action="quick-assign" data-guest="${g.id}">
+            <option value="">Assign to table...</option>
+            ${tables.map(t => `<option value="${t.id}">Table ${t.tableNumber}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+    `).join('');
+  }
+}
+
+function tableFormHTML(t) {
+  const existingNums = state.seatingArrangements.tables.map(x => x.tableNumber);
+  const nextNum = t.tableNumber || (existingNums.length ? Math.max(...existingNums) + 1 : 1);
+  return `
+    <div class="form-row">
+      <div class="form-group">
+        <label for="t-num">Table Number *</label>
+        <input type="number" id="t-num" class="form-control" required min="1" value="${nextNum}" />
+      </div>
+      <div class="form-group">
+        <label for="t-cap">Capacity *</label>
+        <input type="number" id="t-cap" class="form-control" required min="1" value="${t.capacity||8}" />
+      </div>
+    </div>
+    <div class="form-group">
+      <label for="t-notes">Notes (e.g., VIP, Kids Table)</label>
+      <input type="text" id="t-notes" class="form-control" value="${escapeHTML(t.notes||'')}" />
+    </div>
+  `;
+}
+
+function openTableModal(t) {
+  const editing = !!t;
+  t = t || { tableNumber: 0, capacity: 8, notes: '', guestIds: [] };
+  openModal(editing ? 'Edit Table' : 'Add Table', tableFormHTML(t), () => {
+    const tableNumber = parseInt(document.getElementById('t-num').value);
+    const capacity = parseInt(document.getElementById('t-cap').value);
+    const notes = document.getElementById('t-notes').value.trim();
+    if (!(tableNumber > 0)) { alert('Table number must be positive'); return false; }
+    if (!(capacity > 0)) { alert('Capacity must be positive'); return false; }
+    if (editing) {
+      const idx = state.seatingArrangements.tables.findIndex(x => x.id === t.id);
+      if (idx >= 0) state.seatingArrangements.tables[idx] = Object.assign({}, state.seatingArrangements.tables[idx], { tableNumber, capacity, notes });
+    } else {
+      state.seatingArrangements.tables.push({
+        id: 'table-' + uid(), tableNumber, capacity, notes, guestIds: [],
+        createdAt: new Date().toISOString()
+      });
+    }
+    saveData();
+    renderAll();
+  });
+}
+
+function openAddGuestToTable(tableId) {
+  const t = state.seatingArrangements.tables.find(x => x.id === tableId);
+  if (!t) return;
+  const available = state.guestList.filter(g => !g.tableId || g.tableId === tableId);
+  if (!available.length) {
+    alert('No available guests to assign. Add guests first.');
+    return;
+  }
+  const body = `
+    <div class="form-group">
+      <label for="add-g-select">Select guest to add to Table ${t.tableNumber}</label>
+      <select id="add-g-select" class="form-control">
+        ${available.filter(g => g.tableId !== tableId).map(g => `<option value="${g.id}">${escapeHTML(g.name)}</option>`).join('')}
+      </select>
+    </div>
+  `;
+  if (!available.filter(g => g.tableId !== tableId).length) {
+    alert('All available guests already assigned to this table.');
+    return;
+  }
+  openModal('Add Guest to Table ' + t.tableNumber, body, () => {
+    const gid = document.getElementById('add-g-select').value;
+    const guest = state.guestList.find(g => g.id === gid);
+    if (!guest) return false;
+    const prev = guest.tableId;
+    guest.tableId = tableId;
+    syncTableGuestIds(gid, prev, tableId);
+    saveData();
+    renderAll();
+  });
+}
+
+document.getElementById('add-table-btn').addEventListener('click', () => openTableModal());
+document.getElementById('table-list').addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-action]');
+  if (!btn) return;
+  const action = btn.dataset.action;
+  if (action === 'add-to-table') openAddGuestToTable(btn.dataset.id);
+  else if (action === 'edit-table') {
+    const t = state.seatingArrangements.tables.find(x => x.id === btn.dataset.id);
+    if (t) openTableModal(t);
+  } else if (action === 'delete-table') {
+    const t = state.seatingArrangements.tables.find(x => x.id === btn.dataset.id);
+    if (!t) return;
+    openConfirm('Delete Table', `Delete Table ${t.tableNumber}? Seated guests will be unassigned.`, () => {
+      state.guestList.forEach(g => { if (g.tableId === t.id) g.tableId = ''; });
+      state.seatingArrangements.tables = state.seatingArrangements.tables.filter(x => x.id !== t.id);
+      saveData();
+      renderAll();
+    });
+  } else if (action === 'remove-from-table') {
+    const guest = state.guestList.find(g => g.id === btn.dataset.guest);
+    if (guest) {
+      const prev = guest.tableId;
+      guest.tableId = '';
+      syncTableGuestIds(guest.id, prev, '');
+      saveData();
+      renderAll();
+    }
+  }
+});
+document.getElementById('unassigned-list-wrap').addEventListener('change', (e) => {
+  if (e.target.dataset.action === 'quick-assign') {
+    const tableId = e.target.value;
+    if (!tableId) return;
+    const guest = state.guestList.find(g => g.id === e.target.dataset.guest);
+    if (guest) {
+      guest.tableId = tableId;
+      syncTableGuestIds(guest.id, '', tableId);
+      saveData();
+      renderAll();
+    }
+  }
+});
+
+// Print seating
+document.getElementById('print-seating-btn').addEventListener('click', () => {
+  const tables = state.seatingArrangements.tables.slice().sort((a,b) => a.tableNumber - b.tableNumber);
+  const guests = state.guestList;
+  const html = tables.map(t => {
+    const seated = (t.guestIds||[]).map(id => guests.find(g => g.id === id)).filter(Boolean);
+    return `
+      <div class="print-table-card">
+        <h3>Table ${t.tableNumber}${t.notes?' — '+escapeHTML(t.notes):''}</h3>
+        <p>Capacity: ${t.capacity} • Seated: ${seated.length}</p>
+        <ul>${seated.map(g => `<li>${escapeHTML(g.name)}${g.plusOne&&g.rsvpStatus==='Yes'?' (+1)':''}</li>`).join('') || '<li><em>Empty</em></li>'}</ul>
+      </div>
+    `;
+  }).join('') || '<p>No tables yet.</p>';
+  document.getElementById('print-seating-content').innerHTML = html;
+  // hide all panels except print view
+  document.querySelectorAll('main > section').forEach(s => s.classList.add('no-print'));
+  window.print();
+  setTimeout(() => {
+    document.querySelectorAll('main > section').forEach(s => s.classList.remove('no-print'));
+  }, 500);
+});
+
+// ============================================================
+// GIFTS
+// ============================================================
+function renderGifts() {
+  const gifts = state.gifts;
+  const totalAmount = gifts.reduce((s,g) => s + (Number(g.giftAmount) || 0), 0);
+  const pending = gifts.filter(g => !g.thankYouSent).length;
+
+  document.getElementById('gifts-total').textContent = gifts.length;
+  document.getElementById('gifts-amount').textContent = fmtMoney(totalAmount);
+  document.getElementById('gifts-pending-thanks').textContent = pending;
+
+  let filtered = gifts.slice();
+  if (ui.giftFilter === 'Sent') filtered = filtered.filter(g => g.thankYouSent);
+  else if (ui.giftFilter === 'Pending') filtered = filtered.filter(g => !g.thankYouSent);
+  filtered.sort((a,b) => (b.createdAt||'').localeCompare(a.createdAt||''));
+
+  const list = document.getElementById('gift-list');
+  if (!filtered.length) {
+    list.innerHTML = '<div class="empty-state"><span class="empty-state-icon">🎁</span>No gifts recorded yet. Click "Add Gift" to start tracking.</div>';
+    return;
+  }
+  list.innerHTML = filtered.map(g => `
+    <div class="item-card">
+      <div class="item-row">
+        <div style="flex:1;min-width:200px;">
+          <div class="item-title">${escapeHTML(g.guestName)} ${g.thankYouSent ? '<span class="badge success">✓ Thank-you Sent</span>' : '<span class="badge warning">Pending</span>'}</div>
+          <div class="item-meta">🎁 ${escapeHTML(g.giftDescription)}${g.giftAmount?' • '+fmtMoney(g.giftAmount):''}</div>
+        </div>
+        <div class="item-actions">
+          <button class="btn-icon" data-action="toggle-thanks" data-id="${g.id}">${g.thankYouSent?'Mark Pending':'✓ Mark Sent'}</button>
+          <button class="btn-icon" data-action="edit-gift" data-id="${g.id}">Edit</button>
+          <button class="btn-icon danger" data-action="delete-gift" data-id="${g.id}">Delete</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function giftFormHTML(gift) {
+  const guests = state.guestList.slice().sort((a,b)=>(a.name||'').localeCompare(b.name||''));
+  return `
+    <div class="form-group">
+      <label for="gi-guest">Guest *</label>
+      <select id="gi-guest" class="form-control" required>
+        <option value="">— Select a guest —</option>
+        ${guests.map(g => `<option value="${g.id}" ${gift.guestId===g.id?'selected':''}>${escapeHTML(g.name)}</option>`).join('')}
+        <option value="__other__" ${gift.guestId==='__other__'?'selected':''}>Other (custom name)</option>
+      </select>
+    </div>
+    <div class="form-group" id="gi-other-wrap" style="${gift.guestId==='__other__'?'':'display:none;'}">
+      <label for="gi-other-name">Custom Guest Name</label>
+      <input type="text" id="gi-other-name" class="form-control" value="${escapeHTML(gift.guestId==='__other__'?gift.guestName:'')}" />
+    </div>
+    <div class="form-group">
+      <label for="gi-desc">Gift Description *</label>
+      <input type="text" id="gi-desc" class="form-control" required value="${escapeHTML(gift.giftDescription||'')}" placeholder="e.g., Blender, Cash, Gift card" />
+    </div>
+    <div class="form-group">
+      <label for="gi-amount">Amount ($)</label>
+      <input type="number" id="gi-amount" class="form-control" min="0" step="0.01" value="${gift.giftAmount||''}" />
+    </div>
+    <div class="form-group">
+      <div class="checkbox-group">
+        <input type="checkbox" id="gi-thanks" ${gift.thankYouSent?'checked':''} />
+        <label for="gi-thanks">Thank-you sent</label>
+      </div>
+    </div>
+  `;
+}
+
+function openGiftModal(gift) {
+  const editing = !!gift;
+  gift = gift || { guestId:'', guestName:'', giftDescription:'', giftAmount:'', thankYouSent:false };
+  openModal(editing ? 'Edit Gift' : 'Add Gift', giftFormHTML(gift), () => {
+    const guestSel = document.getElementById('gi-guest').value;
+    let guestId = guestSel;
+    let guestName = '';
+    if (guestSel === '__other__') {
+      guestName = document.getElementById('gi-other-name').value.trim();
+      if (!guestName) { alert('Custom guest name required'); return false; }
+    } else if (guestSel) {
+      const g = state.guestList.find(x => x.id === guestSel);
+      guestName = g ? g.name : '';
+    } else {
+      alert('Select a guest'); return false;
+    }
+    const giftDescription = document.getElementById('gi-desc').value.trim();
+    const amountVal = document.getElementById('gi-amount').value;
+    const giftAmount = amountVal === '' ? 0 : parseFloat(amountVal);
+    const thankYouSent = document.getElementById('gi-thanks').checked;
+    if (!giftDescription) { alert('Gift description required'); return false; }
+    if (giftAmount < 0) { alert('Amount must be 0 or positive'); return false; }
+
+    if (editing) {
+      const idx = state.gifts.findIndex(x => x.id === gift.id);
+      if (idx >= 0) state.gifts[idx] = Object.assign({}, state.gifts[idx], { guestId, guestName, giftDescription, giftAmount, thankYouSent });
+    } else {
+      state.gifts.push({
+        id: uid(), guestId, guestName, giftDescription, giftAmount, thankYouSent,
+        createdAt: new Date().toISOString()
+      });
+    }
+    saveData();
+    renderAll();
+  });
+  modalBody.addEventListener('change', (e) => {
+    if (e.target.id === 'gi-guest') {
+      document.getElementById('gi-other-wrap').style.display = e.target.value === '__other__' ? '' : 'none';
+    }
+  });
+}
+
+document.getElementById('add-gift-btn').addEventListener('click', () => openGiftModal());
+document.getElementById('gift-filters').addEventListener('click', (e) => {
+  if (e.target.classList.contains('pill')) {
+    ui.giftFilter = e.target.dataset.filter;
+    document.querySelectorAll('#gift-filters .pill').forEach(p => p.classList.toggle('active', p === e.target));
+    renderGifts();
+  }
+});
+document.getElementById('gift-list').addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-action]');
+  if (!btn) return;
+  const id = btn.dataset.id;
+  const gift = state.gifts.find(g => g.id === id);
+  if (!gift) return;
+  if (btn.dataset.action === 'toggle-thanks') {
+    gift.thankYouSent = !gift.thankYouSent;
+    saveData(); renderAll();
+  } else if (btn.dataset.action === 'edit-gift') {
+    openGiftModal(gift);
+  } else if (btn.dataset.action === 'delete-gift') {
+    openConfirm('Delete Gift', `Delete gift from ${gift.guestName}?`, () => {
+      state.gifts = state.gifts.filter(g => g.id !== id);
+      saveData(); renderAll();
+    });
+  }
+});
+
+// ============================================================
+// VENUES
+// ============================================================
+function renderVenues() {
+  const venues = state.venues;
+  const selected = venues.find(v => v.selected);
+  const sel = document.getElementById('selected-venue-display');
+  if (selected) {
+    sel.innerHTML = `
+      <div class="card selected-venue">
+        <div class="item-row">
+          <div>
+            <div class="item-title">★ ${escapeHTML(selected.name)} <span class="badge selected">SELECTED</span></div>
+            ${selected.address ? `<div class="item-meta">📍 ${escapeHTML(selected.address)}</div>` : ''}
+            ${selected.phone ? `<div class="item-meta">📞 ${escapeHTML(selected.phone)}</div>` : ''}
+            <div class="item-meta">Capacity: ${selected.capacity||'-'} • Cost: ${fmtMoney(selected.cost)}</div>
+            ${selected.bookingDate ? `<div class="item-meta">📅 Booking: ${fmtDate(selected.bookingDate)}</div>` : ''}
+            ${selected.notes ? `<div class="item-meta">📝 ${escapeHTML(selected.notes)}</div>` : ''}
+          </div>
+          <div class="item-actions">
+            <button class="btn-icon" data-action="edit-venue" data-id="${selected.id}">Edit</button>
+          </div>
+        </div>
+      </div>
+    `;
+  } else {
+    sel.innerHTML = '<div class="card"><div class="empty-state">No venue selected yet. Add venues and mark one as selected.</div></div>';
+  }
+
+  // Comparison table
+  const tbody = document.getElementById('venues-tbody');
+  const sorted = venues.slice().sort((a,b) => {
+    const key = ui.venueSort;
+    let av = a[key], bv = b[key];
+    if (key === 'cost' || key === 'capacity') { av = Number(av)||0; bv = Number(bv)||0; }
+    else { av = (av||'').toString(); bv = (bv||'').toString(); }
+    if (av < bv) return ui.venueSortAsc ? -1 : 1;
+    if (av > bv) return ui.venueSortAsc ? 1 : -1;
+    return 0;
+  });
+
+  if (!venues.length) {
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:20px;">No venues added yet</td></tr>';
+  } else {
+    tbody.innerHTML = sorted.map(v => `
+      <tr class="${v.selected?'selected':''}">
+        <td>${v.selected?'★ ':''}${escapeHTML(v.name)}</td>
+        <td>${fmtMoney(v.cost)}</td>
+        <td>${v.capacity||'-'}</td>
+        <td>${v.bookingDate?fmtDate(v.bookingDate):'-'}</td>
+        <td>
+          ${v.selected?'':`<button class="btn-icon" data-action="select-venue" data-id="${v.id}">Select</button>`}
+          <button class="btn-icon" data-action="edit-venue" data-id="${v.id}">Edit</button>
+          <button class="btn-icon danger" data-action="delete-venue" data-id="${v.id}">Delete</button>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  // Detail list
+  const detail = document.getElementById('venues-detail-list');
+  detail.innerHTML = venues.map(v => `
+    <div class="item-card ${v.selected?'selected-venue':''}">
+      <div class="item-row">
+        <div>
+          <div class="item-title">${v.selected?'★ ':''}${escapeHTML(v.name)}</div>
+          ${v.address ? `<div class="item-meta">📍 ${escapeHTML(v.address)}</div>` : ''}
+          ${v.phone ? `<div class="item-meta">📞 ${escapeHTML(v.phone)}</div>` : ''}
+          <div class="item-meta">Capacity: ${v.capacity||'-'} • Cost: ${fmtMoney(v.cost)}</div>
+          ${v.bookingDate ? `<div class="item-meta">📅 ${fmtDate(v.bookingDate)}</div>` : ''}
+          ${v.notes ? `<div class="item-meta">📝 ${escapeHTML(v.notes)}</div>` : ''}
+        </div>
+        <div class="item-actions">
+          ${v.selected?'<span class="badge selected">Selected</span>':`<button class="btn-icon" data-action="select-venue" data-id="${v.id}">Mark Selected</button>`}
+          <button class="btn-icon" data-action="edit-venue" data-id="${v.id}">Edit</button>
+          <button class="btn-icon danger" data-action="delete-venue" data-id="${v.id}">Delete</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function venueFormHTML(v) {
+  return `
+    <div class="form-group">
+      <label for="v-name">Venue Name *</label>
+      <input type="text" id="v-name" class="form-control" required value="${escapeHTML(v.name||'')}" />
+    </div>
+    <div class="form-group">
+      <label for="v-address">Address</label>
+      <input type="text" id="v-address" class="form-control" value="${escapeHTML(v.address||'')}" />
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label for="v-phone">Phone</label>
+        <input type="tel" id="v-phone" class="form-control" value="${escapeHTML(v.phone||'')}" />
+      </div>
+      <div class="form-group">
+        <label for="v-cap">Capacity</label>
+        <input type="number" id="v-cap" class="form-control" min="0" value="${v.capacity||''}" />
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label for="v-cost">Cost ($)</label>
+        <input type="number" id="v-cost" class="form-control" min="0" step="0.01" value="${v.cost||''}" />
+      </div>
+      <div class="form-group">
+        <label for="v-booking">Booking Date</label>
+        <input type="date" id="v-booking" class="form-control" value="${escapeHTML(v.bookingDate||'')}" />
+      </div>
+    </div>
+    <div class="form-group">
+      <div class="checkbox-group">
+        <input type="checkbox" id="v-selected" ${v.selected?'checked':''} />
+        <label for="v-selected">Mark as selected venue</label>
+      </div>
+    </div>
+    <div class="form-group">
+      <label for="v-notes">Notes</label>
+      <textarea id="v-notes" class="form-control">${escapeHTML(v.notes||'')}</textarea>
+    </div>
+  `;
+}
+
+function openVenueModal(v) {
+  const editing = !!v;
+  v = v || { name:'', address:'', phone:'', capacity:'', cost:'', bookingDate:'', selected:false, notes:'' };
+  openModal(editing ? 'Edit Venue' : 'Add Venue', venueFormHTML(v), () => {
+    const name = document.getElementById('v-name').value.trim();
+    const address = document.getElementById('v-address').value.trim();
+    const phone = document.getElementById('v-phone').value.trim();
+    const capacity = document.getElementById('v-cap').value ? parseInt(document.getElementById('v-cap').value) : '';
+    const cost = document.getElementById('v-cost').value ? parseFloat(document.getElementById('v-cost').value) : 0;
+    const bookingDate = document.getElementById('v-booking').value;
+    const selected = document.getElementById('v-selected').checked;
+    const notes = document.getElementById('v-notes').value.trim();
+    if (!name) { alert('Venue name required'); return false; }
+    if (cost < 0) { alert('Cost must be 0 or positive'); return false; }
+
+    if (selected) state.venues.forEach(x => x.selected = false);
+
+    if (editing) {
+      const idx = state.venues.findIndex(x => x.id === v.id);
+      if (idx >= 0) state.venues[idx] = Object.assign({}, state.venues[idx], { name, address, phone, capacity, cost, bookingDate, selected, notes });
+    } else {
+      state.venues.push({
+        id: uid(), name, address, phone, capacity, cost, bookingDate, selected, notes,
+        createdAt: new Date().toISOString()
+      });
+    }
+    saveData();
+    renderAll();
+  });
+}
+
+document.getElementById('add-venue-btn').addEventListener('click', () => openVenueModal());
+document.getElementById('venues-comparison').addEventListener('click', (e) => {
+  const th = e.target.closest('th[data-sort]');
+  if (th) {
+    const key = th.dataset.sort;
+    if (ui.venueSort === key) ui.venueSortAsc = !ui.venueSortAsc;
+    else { ui.venueSort = key; ui.venueSortAsc = true; }
+    renderVenues();
+    return;
+  }
+  const btn = e.target.closest('[data-action]');
+  if (!btn) return;
+  handleVenueAction(btn);
+});
+document.getElementById('venues-detail-list').addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-action]');
+  if (btn) handleVenueAction(btn);
+});
+document.getElementById('selected-venue-display').addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-action]');
+  if (btn) handleVenueAction(btn);
+});
+
+function handleVenueAction(btn) {
+  const id = btn.dataset.id;
+  const v = state.venues.find(x => x.id === id);
+  if (!v) return;
+  if (btn.dataset.action === 'select-venue') {
+    state.venues.forEach(x => x.selected = x.id === id);
+    saveData(); renderAll();
+  } else if (btn.dataset.action === 'edit-venue') {
+    openVenueModal(v);
+  } else if (btn.dataset.action === 'delete-venue') {
+    openConfirm('Delete Venue', `Delete "${v.name}"?`, () => {
+      state.venues = state.venues.filter(x => x.id !== id);
+      saveData(); renderAll();
+    });
+  }
+}
+
+// ============================================================
+// SCHEDULE (Ceremony + To-Do)
+// ============================================================
+function renderSchedule() {
+  const items = state.schedule;
+  const ceremony = items.filter(i => i.taskType === 'ceremony').sort((a,b) => (a.time||'').localeCompare(b.time||''));
+  const todos = items.filter(i => i.taskType === 'todo');
+
+  // Ceremony
+  const cList = document.getElementById('ceremony-list');
+  if (!ceremony.length) {
+    cList.innerHTML = '<div class="empty-state"><span class="empty-state-icon">⏰</span>No timeline events yet. Add ceremony day events to plan your timeline.</div>';
+  } else {
+    cList.innerHTML = ceremony.map(c => `
+      <div class="timeline-event">
+        <div class="item-row">
+          <div>
+            <div class="timeline-time">${fmtTime(c.time)} — ${escapeHTML(c.title)}</div>
+            ${c.duration ? `<div class="item-meta">Duration: ${c.duration} min</div>` : ''}
+            ${c.notes ? `<div class="item-meta">${escapeHTML(c.notes)}</div>` : ''}
+          </div>
+          <div class="item-actions">
+            <button class="btn-icon" data-action="edit-ceremony" data-id="${c.id}">Edit</button>
+            <button class="btn-icon danger" data-action="delete-schedule" data-id="${c.id}">Delete</button>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // To-do
+  let activeTodos = todos.filter(t => !t.completed);
+  const completedTodos = todos.filter(t => t.completed);
+  if (ui.todoFilter !== 'All') activeTodos = activeTodos.filter(t => t.priority === ui.todoFilter);
+
+  const priorityOrder = { High: 0, Medium: 1, Low: 2 };
+  activeTodos.sort((a,b) => {
+    const pa = priorityOrder[a.priority] ?? 3;
+    const pb = priorityOrder[b.priority] ?? 3;
+    if (pa !== pb) return pa - pb;
+    return (a.dueDate||'').localeCompare(b.dueDate||'');
+  });
+
+  const tList = document.getElementById('todo-list');
+  if (!activeTodos.length) {
+    tList.innerHTML = '<div class="empty-state"><span class="empty-state-icon">✅</span>No to-dos yet. Click "Add To-Do" to create tasks.</div>';
+  } else {
+    tList.innerHTML = activeTodos.map(t => todoCardHTML(t)).join('');
+  }
+
+  const cWrap = document.getElementById('completed-list');
+  const cInner = document.getElementById('completed-list-inner');
+  document.getElementById('toggle-completed-btn').textContent =
+    (ui.showCompleted ? 'Hide' : 'Show') + ' Completed (' + completedTodos.length + ')';
+  if (ui.showCompleted && completedTodos.length) {
+    cWrap.style.display = '';
+    cInner.innerHTML = completedTodos.map(t => todoCardHTML(t)).join('');
+  } else {
+    cWrap.style.display = 'none';
+  }
+}
+
+function todoCardHTML(t) {
+  const priority = t.priority || 'Medium';
+  const pBadge = 'priority-' + priority.toLowerCase();
+  return `
+    <div class="todo-card priority-${priority.toLowerCase()} ${t.completed?'completed':''}">
+      <input type="checkbox" class="todo-checkbox" ${t.completed?'checked':''} data-action="toggle-todo" data-id="${t.id}" />
+      <div class="todo-content">
+        <div class="todo-title">${escapeHTML(t.title)}</div>
+        <div class="todo-meta">
+          <span class="badge ${pBadge}">${priority}</span>
+          ${t.dueDate ? ' • Due ' + fmtDate(t.dueDate) : ''}
+        </div>
+      </div>
+      <div class="item-actions">
+        <button class="btn-icon" data-action="edit-todo" data-id="${t.id}">Edit</button>
+        <button class="btn-icon danger" data-action="delete-schedule" data-id="${t.id}">Delete</button>
+      </div>
+    </div>
+  `;
+}
+
+function ceremonyFormHTML(c) {
+  return `
+    <div class="form-group">
+      <label for="c-title">Event Title *</label>
+      <input type="text" id="c-title" class="form-control" required value="${escapeHTML(c.title||'')}" placeholder="e.g., Ceremony, Cocktail Hour, Dinner" />
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label for="c-time">Time *</label>
+        <input type="time" id="c-time" class="form-control" required value="${escapeHTML(c.time||'')}" />
+      </div>
+      <div class="form-group">
+        <label for="c-duration">Duration (min)</label>
+        <input type="number" id="c-duration" class="form-control" min="0" value="${c.duration||''}" />
+      </div>
+    </div>
+    <div class="form-group">
+      <label for="c-notes">Notes</label>
+      <textarea id="c-notes" class="form-control">${escapeHTML(c.notes||'')}</textarea>
+    </div>
+  `;
+}
+
+function todoFormHTML(t) {
+  return `
+    <div class="form-group">
+      <label for="td-title">Task *</label>
+      <input type="text" id="td-title" class="form-control" required value="${escapeHTML(t.title||'')}" />
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label for="td-priority">Priority</label>
+        <select id="td-priority" class="form-control">
+          ${['High','Medium','Low'].map(p => `<option value="${p}" ${(t.priority||'Medium')===p?'selected':''}>${p}</option>`).join('')}
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="td-due">Due Date</label>
+        <input type="date" id="td-due" class="form-control" value="${escapeHTML(t.dueDate||'')}" />
+      </div>
+    </div>
+  `;
+}
+
+function openCeremonyModal(c) {
+  const editing = !!c;
+  c = c || { title:'', time:'', duration:'', notes:'' };
+  openModal(editing ? 'Edit Timeline Event' : 'Add Timeline Event', ceremonyFormHTML(c), () => {
+    const title = document.getElementById('c-title').value.trim();
+    const time = document.getElementById('c-time').value;
+    const dur = document.getElementById('c-duration').value;
+    const duration = dur ? parseInt(dur) : '';
+    const notes = document.getElementById('c-notes').value.trim();
+    if (!title) { alert('Title required'); return false; }
+    if (!time) { alert('Time required'); return false; }
+    if (editing) {
+      const idx = state.schedule.findIndex(x => x.id === c.id);
+      if (idx >= 0) state.schedule[idx] = Object.assign({}, state.schedule[idx], { title, time, duration, notes });
+    } else {
+      state.schedule.push({
+        id: uid(), taskType: 'ceremony', title, time, duration, notes,
+        createdAt: new Date().toISOString()
+      });
+    }
+    saveData(); renderAll();
+  });
+}
+
+function openTodoModal(t) {
+  const editing = !!t;
+  t = t || { title:'', priority:'Medium', dueDate:'', completed:false };
+  openModal(editing ? 'Edit To-Do' : 'Add To-Do', todoFormHTML(t), () => {
+    const title = document.getElementById('td-title').value.trim();
+    const priority = document.getElementById('td-priority').value;
+    const dueDate = document.getElementById('td-due').value;
+    if (!title) { alert('Task title required'); return false; }
+    if (editing) {
+      const idx = state.schedule.findIndex(x => x.id === t.id);
+      if (idx >= 0) state.schedule[idx] = Object.assign({}, state.schedule[idx], { title, priority, dueDate });
+    } else {
+      state.schedule.push({
+        id: uid(), taskType: 'todo', title, priority, dueDate, completed: false,
+        createdAt: new Date().toISOString()
+      });
+    }
+    saveData(); renderAll();
+  });
+}
+
+document.getElementById('add-ceremony-btn').addEventListener('click', () => openCeremonyModal());
+document.getElementById('add-todo-btn').addEventListener('click', () => openTodoModal());
+document.getElementById('todo-filters').addEventListener('click', (e) => {
+  if (e.target.classList.contains('pill')) {
+    ui.todoFilter = e.target.dataset.priority;
+    document.querySelectorAll('#todo-filters .pill').forEach(p => p.classList.toggle('active', p === e.target));
+    renderSchedule();
+  }
+});
+document.getElementById('toggle-completed-btn').addEventListener('click', () => {
+  ui.showCompleted = !ui.showCompleted;
+  renderSchedule();
+});
+
+function handleScheduleAction(btn) {
+  const id = btn.dataset.id;
+  const item = state.schedule.find(s => s.id === id);
+  if (!item) return;
+  const action = btn.dataset.action;
+  if (action === 'toggle-todo') {
+    item.completed = !item.completed;
+    saveData(); renderAll();
+  } else if (action === 'edit-todo') {
+    openTodoModal(item);
+  } else if (action === 'edit-ceremony') {
+    openCeremonyModal(item);
+  } else if (action === 'delete-schedule') {
+    openConfirm('Delete', `Delete "${item.title}"?`, () => {
+      state.schedule = state.schedule.filter(s => s.id !== id);
+      saveData(); renderAll();
+    });
+  }
+}
+document.getElementById('ceremony-list').addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-action]');
+  if (btn) handleScheduleAction(btn);
+});
+document.getElementById('todo-list').addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-action]');
+  if (btn) handleScheduleAction(btn);
+});
+document.getElementById('completed-list').addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-action]');
+  if (btn) handleScheduleAction(btn);
+});
+
+// ============================================================
+// SETTINGS
+// ============================================================
+function renderSettings() {
+  document.getElementById('set-couple').value = state.weddingInfo.coupleNames || '';
+  document.getElementById('set-date').value = state.weddingInfo.weddingDate || '';
+  document.getElementById('set-budget').value = state.weddingInfo.totalBudget || '';
+}
+document.getElementById('save-settings-btn').addEventListener('click', () => {
+  const couple = document.getElementById('set-couple').value.trim();
+  const date = document.getElementById('set-date').value;
+  const budget = document.getElementById('set-budget').value;
+  const budgetNum = budget ? parseFloat(budget) : 0;
+  if (budgetNum < 0) { alert('Budget must be 0 or positive'); return; }
+  state.weddingInfo = { coupleNames: couple, weddingDate: date, totalBudget: budgetNum };
+  saveData();
+  renderAll();
+  alert('Wedding info saved!');
+});
+
+// Auto-save individual fields
+['set-couple', 'set-date', 'set-budget'].forEach(id => {
+  document.getElementById(id).addEventListener('change', () => {
+    const couple = document.getElementById('set-couple').value.trim();
+    const date = document.getElementById('set-date').value;
+    const budget = document.getElementById('set-budget').value;
+    state.weddingInfo = {
+      coupleNames: couple,
+      weddingDate: date,
+      totalBudget: budget ? parseFloat(budget) : 0
+    };
+    saveData();
+    renderHeader();
+    renderBudget();
+  });
+});
+
+document.getElementById('export-btn').addEventListener('click', () => {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  const couple = (state.weddingInfo.coupleNames || 'wedding').replace(/[^a-z0-9]+/gi, '-').toLowerCase();
+  a.download = `wedplan-${couple}-${new Date().toISOString().slice(0,10)}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+});
+
+document.getElementById('import-btn').addEventListener('click', () => {
+  document.getElementById('import-file').click();
+});
+document.getElementById('import-file').addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    try {
+      const data = JSON.parse(ev.target.result);
+      openConfirm('Import Backup', 'This will replace all current data. Continue?', () => {
+        state = Object.assign(clone(defaultData), data, {
+          weddingInfo: Object.assign({}, defaultData.weddingInfo, data.weddingInfo || {}),
+          seatingArrangements: Object.assign({}, defaultData.seatingArrangements, data.seatingArrangements || {})
+        });
+        saveData();
+        renderAll();
+        alert('Backup imported successfully');
+      });
+    } catch (err) {
+      alert('Invalid backup file: ' + err.message);
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+});
+
+document.getElementById('reset-btn').addEventListener('click', () => {
+  openConfirm('Reset All Data', 'This will permanently delete ALL wedding data. This cannot be undone. Continue?', () => {
+    state = clone(defaultData);
+    saveData();
+    renderAll();
+    alert('All data has been reset');
+  });
+});
+
+// ============================================================
+// RENDER ALL
+// ============================================================
+function renderAll() {
+  renderHeader();
+  renderBudget();
+  renderGuests();
+  renderSeating();
+  renderGifts();
+  renderVenues();
+  renderSchedule();
+  renderSettings();
+}
+
+renderAll();
+// Re-render header periodically to update countdown
+setInterval(renderHeader, 60000);
+</script>
+</body>
+</html>
